@@ -279,6 +279,28 @@ def _baslik(doc, p, kod):
     p.getparent().remove(p)
 
 
+def _klasik(doc, p):
+    """'KLASIK' işareti: önceki iki sütunlu bölümü bitirir; klasik soru yeni sayfada tek sütunlu bölümde başlar."""
+    son = doc.sections[-1]._sectPr
+    ilk = copy.deepcopy(son)
+    kes = OxmlElement("w:p")
+    kes_ppr = OxmlElement("w:pPr")
+    kes_ppr.append(ilk)
+    kes.append(kes_ppr)
+    for e in son.findall(qn("w:type")) + son.findall(qn("w:cols")):
+        son.remove(e)
+    tip = OxmlElement("w:type")
+    tip.set(qn("w:val"), "nextPage")
+    son.insert(0, tip)
+    cols = OxmlElement("w:cols")
+    cols.set(qn("w:num"), "1")
+    cols.set(qn("w:space"), "144")
+    pg = son.find(qn("w:pgMar"))
+    (pg.addnext(cols) if pg is not None else son.append(cols))
+    p.addprevious(kes)
+    p.getparent().remove(p)
+
+
 def duzenle(yol, tarih=None):
     doc = Document(str(yol))
     body = doc.element.body
@@ -288,6 +310,10 @@ def duzenle(yol, tarih=None):
         el = cocuklar[i]
         st = _stil(el) if el.tag == qn("w:p") else None
         if st == "Isaret":
+            if _metin(el).strip() == "KLASIK":
+                _klasik(doc, el)
+                i += 1
+                continue
             _baslik(doc, el, _metin(el).strip())
             i += 1
             continue

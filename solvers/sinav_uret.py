@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 import sozel
+import klasik
 import u2, u3, u4, u5
 from PIL import Image
 from core import MD, UNITE_ADI, render, uret
@@ -167,6 +168,7 @@ EK_FORMUL = [
     r"| $T = \frac{1}{2} I_G \omega^2$ | $\Sigma M_G = I_G\,\alpha$ |",
     r"| $\omega_n = \sqrt{k/m}, \quad f = \frac{\omega_n}{2\pi}$ | $a_B = a_A + \alpha \times r_{B/A} - \omega^2 r_{B/A}$ |",
     r"| $H_O = r \times m v, \quad \Sigma M_O = \dot{H}_O$ | $e = \frac{v_B' - v_A'}{v_A - v_B}$ |",
+    r"| $U_F = F\,s\cos\theta, \quad U_{yay} = -\frac{1}{2}k s^2$ | $\Sigma F_n = m\frac{v^2}{\rho}, \quad \Sigma F_t = m\dot{v}$ |",
 ]
 
 
@@ -177,6 +179,42 @@ def formul_tablosu():
     for k, ek in enumerate(EK_FORMUL):
         govde.insert(2 + 3 * k + k, ek)
     return "\n".join(bas + govde) + "\n"
+
+
+def klasik_param(cikis, set_adi, grup):
+    """Parametrik klasik soru (klasik.py): gruba özel sayılarla soru md'si ve çözümü. (soru, çözüm)"""
+    soru, cozum = klasik.uret(set_adi, grup, cikis)
+    return (div("Isaret", "KLASIK") + "\n**15. KLASİK SORU (30 puan).** Yerçekimi ivmesi $g = 9.81\\ \\mathrm{m/s^2}$ alınız. "
+            "Ara işlemleri en az 3 ondalık, nihai sonuçları uygun birimleriyle belirtiniz.\n" + soru.rstrip()
+            + "\n\n*Çözümünüzü bu sayfaya ve arka yüzüne yazınız; SCD ve kinetik diyagramı çiziniz.*\n",
+            "\n\n---\n\n" + cozum)
+
+
+def klasik_sorusu(cikis):
+    """sinavlar/klasik_soru/ içindeki klasik soruyu (15. soru) sınav md'sine uygun biçime çevirir; şekli kopyalar."""
+    kok = ROOT / "sinavlar" / "klasik_soru"
+    kaynak = kok / "klasik_soru_u3_u4.md"
+    if not kaynak.exists():
+        return ""
+    t = kaynak.read_text(encoding="utf-8")
+    g = re.search(r"\*\*Hesaplamalar:\*\*(.*)", t)
+    govde = t[t.index("### PROBLEM METNİ") + len("### PROBLEM METNİ"):]
+    govde = govde.replace("### İSTENENLER (SORULAR VE PUAN DAĞILIMI)", "")
+    govde = re.sub(r"(?m)^#### (.*)$", r"\1", govde)
+    govde = re.sub(r"(?m)^---\s*$", "", govde)
+    govde = re.sub(r"!\[[^\]]*\]\(([^)]*)\)", lambda m: f"![]({Path(m.group(1)).name}){{width=6.6in}}", govde)
+    shutil.copy(kok / "sekil_klasik_u3_u4.png", cikis / "sekil_klasik_u3_u4.png")
+    return (div("Isaret", "KLASIK") + "\n**15. KLASİK SORU (30 puan).** " + (g.group(1).strip() if g else "") + "\n\n" + govde.strip()
+            + "\n\n*Çözümünüzü bu sayfaya ve arka yüzüne yazınız; SCD ve kinetik diyagramı çiziniz.*\n")
+
+
+def klasik_cozum(cikis):
+    kok = ROOT / "sinavlar" / "klasik_soru"
+    k = kok / "klasik_soru_u3_u4_cozum.md"
+    if not k.exists():
+        return ""
+    shutil.copy(kok / "sekil_scd_kinetik.png", cikis / "sekil_scd_kinetik.png")
+    return "\n\n---\n\n" + k.read_text(encoding="utf-8")
 
 
 def aralik_metni(deger, tam, yarim, ond, mutlak=0.001, esik=0.01):
@@ -213,6 +251,17 @@ def say3(s):
     return {"kolay": k, "orta": o, "zor": z}
 
 
+def haric_idler(klasor):
+    """Önceki sınavın cevap anahtarı docx tablolarından soru kimlikleri (sayısal: u2_s22; sözel: 'sözel Ü2-S15')."""
+    from docx import Document
+    idler = set()
+    for d in (ROOT / "sinavlar" / klasor).glob("cevap_anahtari_*.docx"):
+        for t in Document(str(d)).tables:
+            for r in t.rows[1:]:
+                idler.add(r.cells[1].text.strip())
+    return idler
+
+
 def uret_sinav(args):
     birimler = [int(x) for x in args.birimler.split(",")]
     gruplar = [g.strip() for g in args.grup.split(",")]
@@ -220,11 +269,12 @@ def uret_sinav(args):
 
     # --- soru seçimi (tüm gruplar için ortak) ---
     sayac_soz, sayac_say = {}, {}
-    sozel_havuz = [q for u in birimler for q in sozel.parse(u)]
+    haric = haric_idler(args.haric) if args.haric else set()
+    sozel_havuz = [q for u in birimler for q in sozel.parse(u) if f"sözel Ü{q['unite']}-S{q['no']}" not in haric]
     soz, _ = sec(sozel_havuz, say3(args.sozel), rnd, lambda q: q["unite"], sayac=sayac_soz)
     soz.sort(key=lambda q: (q["unite"], ZORLUK[q["zorluk"]], q["no"]))
 
-    havuz = sayisal_havuz(birimler, args.taslak)
+    havuz = [s for s in sayisal_havuz(birimler, args.taslak) if s.id not in haric]
     mc_havuz = [s for s in havuz if s.celdirici is not None or args.taslak]
     mc, aileler = sec(mc_havuz, say3(args.secmeli), rnd, lambda s: s.unite, aile, sayac=sayac_say)
     mc.sort(key=lambda s: (s.unite, ZORLUK[s.zorluk], s.no))
@@ -284,6 +334,11 @@ def uret_sinav(args):
             anahtar.append((n, s.id, s.zorluk, f"{fmt(d, ond)} {birim}".strip() + f" ({aralik})"))
             cozumler.append(f"**{n}. ({s.id}, {s.zorluk}) — Cevap: {fmt(d, ond)} {birim}**  \n({aralik})\n\n{sonuc['cozum'].strip()}\n")
         sorular.append(formul_tablosu())
+        if args.klasik:
+            k_soru, k_cozum = klasik_param(cikis, args.klasik, grup)
+        else:
+            k_soru, k_cozum = klasik_sorusu(cikis), klasik_cozum(cikis)
+        sorular.append(k_soru)
         md = cikis / f"sinav_{grup}.md"
         md.write_text("\n".join(sorular), encoding="utf-8")
         satirlar = ["| No | Soru | Zorluk | Cevap |", "| :-: | :-- | :-- | :-- |"]
@@ -292,7 +347,7 @@ def uret_sinav(args):
         ca.write_text(f"**GRUP {grup} — CEVAP ANAHTARI**\n\n"
                       f"Boşluk doldurmalı sorular: ±%{args.tam:g} içinde tam puan, %{args.tam:g}–%{args.yarim:g} arasında yarım puan. "
                       f"|Cevap| < 0.01 ise mutlak hata: ±{args.mutlak:g} tam puan, ±{2 * args.mutlak:g} yarım puan.\n\n"
-                      + "\n".join(satirlar) + "\n\n---\n\n" + "\n\n".join(cozumler), encoding="utf-8")
+                      + "\n".join(satirlar) + "\n\n---\n\n" + "\n\n".join(cozumler) + k_cozum, encoding="utf-8")
         for dosya in (md, ca):
             docx = dosya.with_suffix(".docx")
             r = subprocess.run(["pandoc", str(dosya), "-o", str(docx), f"--reference-doc={STIL / 'sinav_stili_referans.docx'}",
@@ -326,5 +381,7 @@ if __name__ == "__main__":
     ap.add_argument("--birimler", default="2,3,4,5")
     ap.add_argument("--ad", default="vize_taslak")
     ap.add_argument("--tarih", default="__.__.2026", help="üstbilgideki sınav tarihi (örn. 13.11.2026)")
+    ap.add_argument("--klasik", default="", help="parametrik klasik soru seti (örn. telafi); boşsa sabit klasik soru")
+    ap.add_argument("--haric", default="", help="başka bir sınav klasörü (örn. vize_final): oradaki sorular seçilmez")
     ap.add_argument("--taslak", action="store_true", help="cevap/çeldirici tanımı olmayan tek-sonuçlu soruları beklenen anahtarıyla kullan (test)")
     uret_sinav(ap.parse_args())
