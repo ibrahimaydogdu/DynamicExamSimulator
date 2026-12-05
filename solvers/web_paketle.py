@@ -15,7 +15,7 @@ def main():
     dosyalar += [(ROOT / "zorluk_tablosu.md", "zorluk_tablosu.md"), (ROOT / "stil" / "sinav_sablonu.md", "stil/sinav_sablonu.md"),
                  (ROOT / "media" / "sayilar_duzeltilmis.json", "media/sayilar_duzeltilmis.json")]
     for p in sorted((ROOT / "md").glob("Dinamik * Sorular*.md")):
-        dosyalar.append((p, f"md/{p.name}"))
+        dosyalar.append((p, "md/" + p.name.replace("..md", ".md")))   # Pyodide unpackArchive adında ".." olan dosyaları atlar
     for u in (2, 3, 4, 5):
         for p in sorted((ROOT / "media" / f"Dinamik {u}. Ünite Sayısal Sorular").glob("*")):
             dosyalar.append((p, f"media/{p.parent.name}/{p.name}"))
