@@ -79,17 +79,14 @@ def zor_soru(p, sekil):
 
 ![Şekil: Sistem]({sekil}){{width=4.6in}}
 
-**(a) Serbest Cisim ve Kinetik Diyagram [5 Puan]**
+**(a) Serbest Cisim ve Kinetik Diyagram [7 Puan]**
 Bırakıldığı andaki serbest cisim diyagramını ve kinetik diyagramı ($m a_G$, $I\\alpha$) çiziniz. A noktasına göre toplam kütle atalet momentini ($I_A$), sistemin ağırlık merkezinin A'dan uzaklığını ($d$) ve bırakıldığı andaki açısal ivmeyi ($\\alpha$) bulunuz.
 
-**(b) Pim Tepkileri [5 Puan]**
+**(b) Pim Tepkileri [6 Puan]**
 Bırakıldığı anda A pimindeki yatay ve düşey tepki bileşenlerini ($A_x$, $A_y$) hesaplayınız.
 
-**(c) Düşey Konumdaki Açısal Hız [5 Puan]**
+**(c) Düşey Konumdaki Açısal Hız [7 Puan]**
 Sistem düşey konuma (2) geldiği anda ($\\theta = 90^\\circ$) iş-enerji ilkesini kullanarak açısal hızını ($\\omega$) ve B ucunun hızını ($v_B$) bulunuz.
-
-**(d) Düşey Konumdaki Pim Tepkisi [5 Puan]**
-Düşey konumda açısal ivmeyi ($\\alpha$) ve A pimindeki tepki bileşenlerini ($A_x$, $A_y$) bulunuz.
 """
 
 
@@ -100,7 +97,7 @@ def zor_cozum(p, sekil):
 
 $m = {m:g}$ kg, $M = {M:g}$ kg, $L = {L:g}$ m, $W_{{toplam}} = (m+M)g = {f(c['mt'] * G)}\\ \\mathrm{{N}}$
 
-**(a) [5 puan]**
+**(a) [7 puan]**
 
 $I_A = \\frac{{1}}{{3}}mL^2 + ML^2 = \\frac{{1}}{{3}}({m:g})({L:g})^2 + ({M:g})({L:g})^2 = \\mathbf{{{f(c['IA'], 3)}\\ kg\\cdot m^2}}$
 
@@ -110,40 +107,30 @@ Yatayda $\\omega=0$: $\\Sigma M_A = I_A\\alpha$ (A noktasında $A_x, A_y$ moment
 
 $mg\\dfrac{{L}}{{2}} + MgL = I_A\\alpha \\Rightarrow {f(c['MA'], 3)} = {f(c['IA'], 3)}\\,\\alpha \\Rightarrow \\alpha = \\mathbf{{{f(c['al'], 3)}\\ rad/s^2}}$ (saat yönü)
 
-**(b) [5 puan]** Bırakıldığı anda $\\omega = 0$ olduğundan $a_{{G,n}} = 0$, $a_{{G,t}} = d\\alpha = {f(c['aGy'], 3)}\\ \\mathrm{{m/s^2}}$ (aşağı).
+**(b) [6 puan]** Bırakıldığı anda $\\omega = 0$ olduğundan $a_{{G,n}} = 0$, $a_{{G,t}} = d\\alpha = {f(c['aGy'], 3)}\\ \\mathrm{{m/s^2}}$ (aşağı).
 
 $\\Sigma F_x = 0 \\Rightarrow A_x = \\mathbf{{0}}$
 
 $\\Sigma F_y:\\ (m+M)g - A_y = (m+M)\\,d\\alpha \\Rightarrow A_y = {f(c['mt'] * G)} - {c['mt']:g}({f(c['aGy'], 3)}) = \\mathbf{{{f(c['Ay0'])}\\ N}}$ (yukarı)
 
-**(c) [5 puan]** Düşey konuma inerken çubuğun ağırlık merkezi $L/2$, top ise $L$ kadar alçalır. $T_1 = 0$, $T_2 = \\frac{{1}}{{2}}I_A\\omega^2$:
+**(c) [7 puan]** Düşey konuma inerken çubuğun ağırlık merkezi $L/2$, top ise $L$ kadar alçalır. $T_1 = 0$, $T_2 = \\frac{{1}}{{2}}I_A\\omega^2$:
 
 $mg\\dfrac{{L}}{{2}} + MgL = \\tfrac{{1}}{{2}}I_A\\omega^2 \\Rightarrow {f(c['MA'], 3)} = \\tfrac{{1}}{{2}}({f(c['IA'], 3)})\\omega^2$
 
 $\\omega^2 = {f(c['w2'], 3)} \\Rightarrow \\omega = \\mathbf{{{f(c['w'], 3)}\\ rad/s}}$, $v_B = \\omega L = \\mathbf{{{f(c['vB'], 3)}\\ m/s}}$
 
-**(d) [5 puan]** Düşey konumda yerçekimi kuvvetinin A'ya göre momenti sıfırdır: $\\alpha = \\mathbf{{0}}$ ($a_{{G,t}} = 0$).
-
-$a_{{G,n}} = d\\omega^2 = {f(c['d'], 4)}\\cdot{f(c['w2'], 3)} = {f(c['an'], 3)}\\ \\mathrm{{m/s^2}}$ (A'ya doğru, yukarı)
-
-$\\Sigma F_x = 0 \\Rightarrow A_x = \\mathbf{{0}}$
-
-$\\Sigma F_y:\\ A_y - (m+M)g = (m+M)\\,d\\omega^2 \\Rightarrow A_y = {f(c['mt'] * G)} + {c['mt']:g}({f(c['an'], 3)}) = \\mathbf{{{f(c['Ay1'])}\\ N}}$ (yukarı)
-
 **Puanlama**
 
 | Bölüm | Adım | Puan |
 | :-- | :-- | :-: |
-| (a) 5 | SCD ve kinetik diyagram ($mg$, $Mg$, $A_x$, $A_y$, $I_A\\alpha$) | 2 |
-| | $I_A = {f(c['IA'], 3)}$ ve $d = {f(c['d'], 3)}$ | 1.5 |
-| | $\\alpha = {f(c['al'], 2)}\\ \\mathrm{{rad/s^2}}$ | 1.5 |
-| (b) 5 | $A_x = 0$ | 1 |
-| | $a_G = d\\alpha$ ve $\\Sigma F_y$ denklemi | 2 |
-| | $A_y = {f(c['Ay0'], 1)}\\ \\mathrm{{N}}$ | 2 |
-| (c) 5 | İş-enerji denkleminin kurulması (iş: $mgL/2 + MgL$) | 2.5 |
-| | $\\omega = {f(c['w'], 2)}\\ \\mathrm{{rad/s}}$, $v_B = {f(c['vB'], 2)}\\ \\mathrm{{m/s}}$ | 2.5 |
-| (d) 5 | $\\alpha = 0$ ve $a_{{G,n}} = d\\omega^2$ | 2 |
-| | $A_x = 0$, $A_y = {f(c['Ay1'], 1)}\\ \\mathrm{{N}}$ | 3 |
+| (a) 7 | SCD ve kinetik diyagram ($mg$, $Mg$, $A_x$, $A_y$, $I_A\\alpha$) | 3 |
+| | $I_A = {f(c['IA'], 3)}$ ve $d = {f(c['d'], 3)}$ | 2 |
+| | $\\alpha = {f(c['al'], 2)}\\ \\mathrm{{rad/s^2}}$ | 2 |
+| (b) 6 | $A_x = 0$ | 1 |
+| | $a_G = d\\alpha$ ve $\\Sigma F_y$ denklemi | 2.5 |
+| | $A_y = {f(c['Ay0'], 1)}\\ \\mathrm{{N}}$ | 2.5 |
+| (c) 7 | İş-enerji denkleminin kurulması (iş: $mgL/2 + MgL$) | 3.5 |
+| | $\\omega = {f(c['w'], 2)}\\ \\mathrm{{rad/s}}$, $v_B = {f(c['vB'], 2)}\\ \\mathrm{{m/s}}$ | 3.5 |
 | **Toplam** | | **{PUAN}** |
 """
 

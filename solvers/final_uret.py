@@ -6,7 +6,7 @@ Yapı (14 soru, 100 puan):
   9-12  sayısal boşluk doldurma (Ü6, Ü6, Ü8, Ü8)           4 x 5 p
   13    klasik (kolay, Ünite 8 titreşim)                  20 p
   14    klasik (zor, Ünite 7 düzlemsel kinetik)           20 p
-Zorluk (test+boşluk, 12 soru): 3 kolay, 7 orta, 2 zor. Konu dağılımı: Ü6 20 p, Ü7 20 p, Ü8 40 p.
+Zorluk (test+boşluk, 12 soru): 6 kolay, 6 orta, 0 zor (60 dk için hafifletildi); klasik: 1 kolay (15 dk) + 1 zor (3 şıklı, 20 dk). Konu dağılımı: Ü6 20 p, Ü7 20 p, Ü8 40 p.
 Çıktı: ../sinavlar/<ad>/ ; her grup aynı soruları farklı sayılarla ve farklı şık sırasıyla alır.
 
 Kullanım (solvers/ içinden):
@@ -33,10 +33,11 @@ ROOT = su.ROOT
 HAVUZ = {6: u6, 8: u8}
 AILE = [{(6, 6), (6, 9)}]                       # aynı şekli paylaşan sorulardan biri seçilir
 YER_MC = [(6, "kolay"), (6, "orta"), (8, "kolay"), (8, "orta")]
-YER_BOS = [(6, "orta"), (6, "zor"), (8, "orta"), (8, "zor")]
-SOZEL_SAYI = {"kolay": 1, "orta": 3, "zor": 0}
-SURE = {"sozel": {"kolay": 1, "orta": 1.5, "zor": 2}, "secmeli": {"kolay": 3, "orta": 5, "zor": 7},
-        "bosluk": {"kolay": 4, "orta": 6, "zor": 8}, "klasik": {"kolay": 15, "zor": 25}}
+YER_BOS = [(6, "kolay"), (6, "orta"), (8, "kolay"), (8, "orta")]
+SOZEL_SAYI = {"kolay": 2, "orta": 2, "zor": 0}
+SURE = {"sozel": {"kolay": 0.75, "orta": 1, "zor": 1.5}, "secmeli": {"kolay": 1.5, "orta": 2.5, "zor": 4},
+        "bosluk": {"kolay": 2.5, "orta": 3.5, "zor": 5}, "klasik": {"kolay": 15, "zor": 20}}
+SURE_PLAN = 60
 
 FORMUL = r"""### Formüller
 
@@ -80,12 +81,16 @@ def varyant_f(s, seed, sekil_dir, etiket, onceki):
 
 
 def sec_sayisal(rnd, haric=()):
-    kullanilan, aileler = set(haric), set()
+    kullanilan, aileler, haric = set(), set(), set(haric)
 
     def al(yer, mc):
         u, z = yer
-        aday = [s for s in HAVUZ[u].S if s.zorluk == z and s.id not in kullanilan and (s.celdirici is not None or not mc)
-                and not any((s.unite, s.no) in a and (a & aileler) for a in AILE)]
+        # önce hariç tutulanlar dışından; havuz yetmezse (ör. Ü6 kolay yalnız 3 soru) hariç tutulanlardan da seçilir
+        for yasak in (kullanilan | haric, kullanilan):
+            aday = [s for s in HAVUZ[u].S if s.zorluk == z and s.id not in yasak and (s.celdirici is not None or not mc)
+                    and not any((s.unite, s.no) in a and (a & aileler) for a in AILE)]
+            if aday:
+                break
         s = rnd.choice(aday)
         kullanilan.add(s.id)
         for a in AILE:
@@ -213,8 +218,8 @@ def uret_final(args):
     satir.append(("klasik (Ü8 titreşim)", "klasik", "kolay", SURE["klasik"]["kolay"]))
     satir.append(("klasik (Ü7 kinetik)", "klasik", "zor", SURE["klasik"]["zor"]))
     toplam = sum(x[3] for x in satir)
-    hazirlik = 10
-    onerilen = math.ceil((toplam + hazirlik) * 1.1 / 5) * 5
+    hazirlik = 3
+    onerilen = math.ceil((toplam + hazirlik) / 5) * 5
     yaz = ["# Final Sınavı — Süre Tahmini", "",
            "Hazırlıklı ve ortalama hızda çalışan bir öğrenci için soru başına tahmini süre (dakika):", "",
            "| Tür | Soru | Zorluk | Süre (dk) |", "| :-- | :-- | :-: | :-: |"]
@@ -222,9 +227,9 @@ def uret_final(args):
     yaz += ["", f"- Soruların toplamı: **{toplam:g} dk**",
             f"- Optik form doldurma, formül tablosuna bakma, kontrol: **{hazirlik} dk**",
             f"- Toplam (hızlı/hazırlıklı öğrenci): **{toplam + hazirlik:g} dk**",
-            f"- %10 yavaş çalışan öğrenci payı eklenerek **önerilen süre: {onerilen} dakika**", "",
-            "Tahmin varsayımları: sözel soru 1–2 dk; sayısal çoktan seçmeli 3–7 dk (şıklar kontrol sağlar); boşluk doldurma 4–8 dk "
-            "(şık olmadığı için daha uzun, sonuç hesaplanmalıdır); klasik soru kolay 15 dk, zor 25 dk (SCD/kinetik diyagram çizimi dahil)."]
+            f"- Planlanan süre: **{SURE_PLAN} dk** (test+boşluk doldurma 20–25 dk, klasik 35–40 dk); hesaplanan alt sınır yuvarlanarak **{onerilen} dk**", "",
+            "Tahmin varsayımları: sözel soru ≈ 1 dk; sayısal çoktan seçmeli kolay 1.5 / orta 2.5 dk; boşluk doldurma kolay 2.5 / orta 3.5 dk "
+            "(şık olmadığı için biraz daha uzun); klasik soru kolay ≈ 15 dk, zor (3 şıklı) ≈ 20 dk (SCD/kinetik diyagram çizimi dahil)."]
     (cikis / "sure_tahmini.md").write_text("\n".join(yaz) + "\n", encoding="utf-8")
 
     ns = len(soz) + len(mc)

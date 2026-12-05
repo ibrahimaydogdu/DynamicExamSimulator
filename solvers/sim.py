@@ -81,8 +81,8 @@ if __name__ == "__main__":
         print(q["n"], q["kaynak"], q["tur"], q.get("dogru", q.get("cevap")), "resim" if q.get("resim") else "")
 
 
-GERCEK_SOZEL = {(2, 28), (1, 1), (3, 20), (8, 13)}
-GERCEK_SAYISAL = {"u6_s3", "u6_s6", "u8_s3", "u8_s6", "u6_s4", "u6_s10", "u8_s7", "u8_s9"}
+GERCEK_SOZEL = {(1, 4), (2, 28), (3, 17), (8, 17)}
+GERCEK_SAYISAL = {"u6_s2", "u6_s7", "u8_s2", "u8_s8", "u6_s3", "u6_s6", "u8_s3", "u8_s4"}
 
 
 def _klasik_sayilari(rnd):
@@ -151,5 +151,5 @@ def final(seed, grup="A"):
                                    puan=klasik_final.PUAN, metin=resimle(soru), cozum=resimle(cozum)))
     out["kriter"] = dict(tam=TAM, yarim=YARIM, mutlak=MUTLAK, esik=ESIK)
     out["formul"] = fu.FORMUL
-    out["onerilen_sure"] = 110
+    out["onerilen_sure"] = 60
     return json.dumps(out, ensure_ascii=False)
