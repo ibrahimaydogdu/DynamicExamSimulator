@@ -53,11 +53,12 @@
 <main>
   <section id="kur" class="card">
     <h1>İNM 203 Dinamik – Sınav Simülatörü</h1>
-    <p class="mut">Ünite 2–5 soru bankasından, gerçek vizeyle aynı yapıda (14 soru: 4 sözel test, 5 sayısal test, 5 boşluk doldurma) rastgele deneme sınavı üretir.
+    <p class="mut"><b>Vize:</b> Ünite 2–5, 14 soru (4 sözel test, 5 sayısal test, 5 boşluk doldurma). <b>Final:</b> sözel Ünite 1–8, sayısal Ünite 6–8; 14 soru (4 sözel test, 4 sayısal test, 4 boşluk doldurma, 2 klasik). Rastgele deneme sınavı üretir.
       Sayılar ve şekiller her denemede değişir. Cevaplar tarayıcınızda değerlendirilir; hiçbir veri gönderilmez.</p>
     <div>
+      <label>Sınav <select id="tur"><option value="vize">Vize (Ünite 2–5)</option><option value="final" selected>Final (Ünite 1–8)</option></select></label>
       <label>Grup <select id="grup"><option value="">Rastgele</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
-      <label>Süre (dk) <input id="dk" type="number" value="60" min="5" max="240" style="width:5em"></label>
+      <label>Süre (dk) <input id="dk" type="number" value="110" min="5" max="240" style="width:5em"></label>
       <label>Deneme no <input id="seed" type="number" placeholder="boş = rastgele" style="width:9em"></label>
     </div>
     <p><button id="basla" disabled>Yükleniyor…</button></p>
@@ -119,7 +120,7 @@ const ic = t => md(t).replace(/^<p>|<\/p>\s*$/g, "");
 
 function hash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  return { s: +h.get("s") || 0, g: h.get("g") || "" };
+  return { s: +h.get("s") || 0, g: h.get("g") || "", t: h.get("t") || "" };
 }
 
 function baslat() {
@@ -127,14 +128,16 @@ function baslat() {
   setTimeout(() => {
     try {
       const h = hash();
+      if (h.t && !$("seed").value) $("tur").value = h.t;
+      const tur = $("tur").value;
       let grup = $("grup").value || h.g || "ABCD"[Math.floor(Math.random() * 4)];
       let seed = +$("seed").value || h.s || (5000 + Math.floor(Math.random() * 90000));
       let veri = null, son = null;
       for (let k = 0; k < 5 && !veri; k++) {
-        try { veri = JSON.parse(sim.sinav(seed + k, grup)); } catch (e) { son = e; console.error(e); }
+        try { veri = JSON.parse(tur === "final" ? sim.final(seed + k, grup) : sim.sinav(seed + k, grup)); } catch (e) { son = e; console.error(e); }
       }
       if (!veri) throw son;
-      location.hash = `s=${veri.seed}&g=${grup}`;
+      location.hash = `s=${veri.seed}&g=${grup}&t=${tur}`;
       goster(veri);
     } catch (e) { $("durum").textContent = "Sınav üretilemedi: " + e; }
     $("basla").disabled = false; $("basla").textContent = "Sınavı başlat";
@@ -144,12 +147,13 @@ function baslat() {
 function goster(v) {
   sinav = v; cevaplar = {}; bitti = false;
   const d = v.sorular;
-  const bolum = { sozel: "I. Çoktan seçmeli (sözel)", secmeli: "II. Çoktan seçmeli (sayısal)", bosluk: "III. Boşluk doldurma (sonuç sayısını girin; birim yanda yazılıdır)" };
+  const bolum = { sozel: "I. Çoktan seçmeli (sözel)", secmeli: "II. Çoktan seçmeli (sayısal)", bosluk: "III. Boşluk doldurma (sonuç sayısını girin; birim yanda yazılıdır)", klasik: "IV. Klasik sorular (kâğıtta çözün; bitirince çözümle karşılaştırıp kendi puanınızı girin)" };
   let son = "", html = "";
   for (const q of d) {
     if (q.tur !== son) { html += `<h2 style="margin-top:14px">${bolum[q.tur]}</h2>`; son = q.tur; }
     html += `<div class="soru" id="q${q.n}"><div><span class="no">${q.n}.</span>${ic(q.metin)}</div>`;
     if (q.resim) html += `<img class="sekil" src="${q.resim}" alt="Şekil">`;
+    if (q.tur === "klasik") { html += `<div class="cozum-yer"></div></div>`; continue; }
     if (q.siklar) q.siklar.forEach((s, i) => {
       html += `<label class="sik" data-q="${q.n}" data-i="${i}"><input type="radio" name="r${q.n}" value="${i}"><b>${HARF[i]})</b><span>${ic(s)}</span></label>`;
     });
@@ -158,7 +162,7 @@ function goster(v) {
   }
   $("sorular").innerHTML = html;
   $("formul").innerHTML = md(v.formul.replace(/^### Formüller\s*/, ""));
-  $("pbaslik").innerHTML = `İNM 203 Dinamik – Deneme sınavı – Grup ${v.grup} (deneme no ${v.seed})`;
+  $("pbaslik").innerHTML = `İNM 203 Dinamik – ${v.tur === "final" ? "Final" : "Vize"} deneme sınavı – Grup ${v.grup} (deneme no ${v.seed})`;
   $("bar-ad").textContent = `Grup ${v.grup} · deneme ${v.seed}`;
   document.querySelectorAll(".sik").forEach(e => e.addEventListener("click", () => {
     if (bitti) return;
@@ -170,6 +174,7 @@ function goster(v) {
   for (const id of ["kur", "bitis"]) $(id).classList.add("gizli");
   $("sinav").classList.remove("gizli"); $("bar").classList.remove("gizli");
   sureBit = Date.now() + Math.max(5, +$("dk").value || 60) * 60000;
+  $("bar-ad").textContent += v.tur === "final" ? " · final" : " · vize";
   clearInterval(zamanlayici); zamanlayici = setInterval(sayac, 500); sayac();
   window.scrollTo(0, 0);
   MathJax.typesetPromise([$("sinav")]);
@@ -193,13 +198,32 @@ function puanla(q, c) {   // 1 tam, 0.5 yarım, 0 sıfır
   return h <= k.tam + e ? 1 : h <= k.yarim + e ? 0.5 : 0;
 }
 
+function toplamYaz() {
+  let y = sinav.otomatik;
+  document.querySelectorAll(".kp").forEach(e => y += Math.min(+e.max, Math.max(0, +e.value || 0)));
+  y = Math.round(y * 10) / 10;
+  const ek = sinav.tur === "final" ? " Test ve boşluk doldurma otomatik (5 puan/soru); klasik sorular için kendi puanınızı aşağıdaki kutulara girin." : "";
+  $("ozet").innerHTML = `Sonuç: <b>${y} / 100</b> <span class="mut">${ek}</span>`;
+  const b = document.querySelector(".yazdir-baslik"); b.innerHTML = b.innerHTML.replace(/ – Puan:.*$/, "") + ` – Puan: ${y}/100`;
+}
+
 function bitir() {
   if (bitti) return;
   bitti = true; clearInterval(zamanlayici);
   let toplam = 0;
+  const final = sinav.tur === "final";
   const each = 100 / sinav.sorular.length;
   for (const q of sinav.sorular) {
-    const p = puanla(q, cevaplar[q.n]); toplam += p;
+    const w = final ? q.puan : each;
+    if (q.tur === "klasik") {
+      const yer = $("q" + q.n).querySelector(".cozum-yer");
+      yer.innerHTML = `<div class="sonuc"><span class="etiket">${q.kaynak} · ${q.zorluk}</span> Kendi puanınız (0–${w}): ` +
+        `<input type="number" class="kp" min="0" max="${w}" step="0.5" value="0" style="width:5em"> / ${w}` +
+        `<details open><summary>Çözüm ve puanlama</summary>${md(q.cozum)}</details></div>`;
+      yer.querySelector(".kp").addEventListener("input", toplamYaz);
+      continue;
+    }
+    const p = puanla(q, cevaplar[q.n]); toplam += p * w / each;
     const kutu = $("q" + q.n), yer = kutu.querySelector(".cozum-yer");
     kutu.querySelectorAll("input").forEach(i => i.disabled = true);
     let s = "";
@@ -214,11 +238,10 @@ function bitir() {
     yer.innerHTML = `<div class="sonuc">${etiket} · ${s} <span class="etiket">${q.kaynak} · ${q.zorluk}</span>` +
       (q.cozum ? `<details open><summary>Çözüm</summary>${md(q.cozum)}</details>` : "") + `</div>`;
   }
-  const y = Math.round(toplam * each * 10) / 10;
-  $("ozet").innerHTML = `Sonuç: <b>${y} / 100</b> <span class="mut">(her soru ${each.toFixed(2)} puan; ${toplam} / ${sinav.sorular.length} soru eşdeğeri doğru)</span>`;
+  sinav.otomatik = toplam * each;
+  toplamYaz();
   $("bitis").classList.remove("gizli"); $("bar").classList.add("gizli");
   document.querySelector("#sinav .card.noprint").classList.add("gizli");
-  document.querySelector(".yazdir-baslik").insertAdjacentHTML("beforeend", ` – Puan: ${y}/100`);
   MathJax.typesetPromise([$("sinav")]);
   window.scrollTo(0, 0);
 }

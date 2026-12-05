@@ -51,6 +51,14 @@ python sinav_uret.py --grup A,B,C,D --tarih 05.11.2026 --ad vize_final   # 4 gru
 ```
 Çıktı `sinavlar/<ad>/` altına yazılır (`sinav_A.docx`, `cevap_anahtari_A.docx`, şekiller). Sayfa düzeni [stil/](stil/) içindeki Pandoc şablonundan gelir ([stil/docx_style_rehberi.md](stil/docx_style_rehberi.md)). Gruplar aynı soruları farklı sayılarla ve farklı şık sırasıyla alır. Sözel sorular [solvers/sozel.py](solvers/sozel.py) ile md dosyalarından okunur.
 
+### Final Sınavı
+[solvers/final_uret.py](solvers/final_uret.py): 4 sözel (Ü1–8) + 4 sayısal test + 4 boşluk doldurma (5'er puan) + 2 klasik (20'şer puan). Sayısal sorular [solvers/u6.py](solvers/u6.py) ve [solvers/u8.py](solvers/u8.py) havuzundan, klasik sorular [solvers/klasik_final.py](solvers/klasik_final.py) içinden (Ü8 kolay, Ü7 zor) gelir; Ü6 20, Ü7 20, Ü8 40 puan. Test+boşluk zorluğu: 3 kolay, 7 orta, 2 zor.
+```bash
+cd solvers
+python final_uret.py --grup A,B,C,D --seed 3 --ad final --tarih 12.01.2027
+```
+Çıktı `sinavlar/final/` altına yazılır (`sinav_X.docx`, `cevap_anahtari_X.docx`, `sure_tahmini.md`).
+
 ## 🖥️ Sınav Simülatörü (tarayıcıda)
 [docs/index.html](docs/index.html): Python çözücüleri tarayıcıda (Pyodide) çalıştırarak rastgele deneme sınavı üretir; süreli, otomatik puanlamalı, çözümlü, "PDF olarak kaydet" destekli. Sunucu gerekmez; GitHub Pages ile yayınlanır (Settings → Pages → Branch: main, klasör: /docs).
 Çözücüler veya sorular değişirse paketi yeniden üretin: `python solvers/web_paketle.py` (docs/paket.zip).

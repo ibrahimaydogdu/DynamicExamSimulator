@@ -48,9 +48,12 @@ def _siklar(blok):
 
 
 def parse(unite):
-    t = (MD / f"Dinamik {unite}. Ünite Sözel Sorular.md").read_text(encoding="utf-8")
+    yol = MD / f"Dinamik {unite}. Ünite Sözel Sorular.md"
+    if not yol.exists():
+        yol = MD / f"Dinamik {unite}. Ünite Sözel Sorular..md"
+    t = yol.read_text(encoding="utf-8")
     sorular = []
-    if unite == 5:
+    if unite >= 5:
         parcalar = re.split(r"(?m)^\*\*Soru (\d+)\*\*\s*$", t)
         for i in range(1, len(parcalar), 2):
             no, blok = int(parcalar[i]), parcalar[i + 1]

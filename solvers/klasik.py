@@ -84,7 +84,7 @@ Blok, eğik rampa boyunca $L = {c['L']:.1f}\\ \\mathrm{{m}}$ mesafe katettikten 
 - Yatay $BC$ yolu kinetik sürtünme katsayısı: $\\mu_{{k2}} = {c['mu2']:.2f}$
 - Tampon yay rijitliği: $k = {c['k']:g}\\ \\mathrm{{N/m}}$ (Yayın sıkıştığı kılavuz taban sürtünmesizdir, $\\mu = 0$)
 
-![Şekil: Soru Düzeneği](SEKIL){{width=6.6in}}
+![Şekil: Soru Düzeneği](SEKIL){{width=5.6in}}
 
 **(a) Eğik Düzlemde Hareket ve İvme [8 Puan]**
 Bloğun eğik rampa üzerinde kaydığı andaki **Serbest Cisim Diyagramını (SCD)** ve **Kinetik Diyagramını** eksiksiz çiziniz. Newton'un 2. Hareket Yasası ($\\Sigma \\vec{{F}} = m \\vec{{a}}$) denklemlerini kurarak:
@@ -93,11 +93,13 @@ Bloğun eğik rampa üzerinde kaydığı andaki **Serbest Cisim Diyagramını (S
 
 **(b) En Alt Noktadaki Sürat ve Dinamik Zemin Tepkisi [10 Puan]**
 $A$ noktasından $B$ (dip) noktasına kadar olan hareket için **İş ve Enerji İlkesini** ($T_A + \\Sigma U_{{A-B}} = T_B$) uygulayınız:
+
 1. Bloğun tam $B$ noktasına ulaştığı andaki süratini ($v_B$) bulunuz.
 2. Tam $B$ noktasında, pistin dairesel geometrisini ($R = {c['R']:.1f}\\ \\mathrm{{m}}$) ve normal (merkezcil) ivmeyi dikkate alarak zeminin bloğa uyguladığı toplam dinamik normal kuvveti ($N_B$) hesaplayınız.
 
 **(c) Yatay Yol ve Yay Sıkışması [8 Puan]**
 Blok yatay $BC$ yolunu geçerek yaya temas etmektedir:
+
 1. Bloğun $C$ noktasına ulaştığı andaki süratini ($v_C$) bulunuz.
 2. Tampon yayın maruz kalacağı maksimum sıkışma miktarını ($x_{{\\text{{maks}}}}$) hesaplayınız.
 
@@ -325,7 +327,8 @@ def uret(set_adi, grup, cikis):
     s1, s2 = f"sekil_klasik_{grup}.png", f"sekil_scd_{grup}.png"
     sekil_soru(p, cikis / s1)
     sekil_scd(p, cikis / s2)
-    return metin(p).replace("SEKIL", s1), cozum(p, s2)
+    m = metin(p).replace(":\n1. ", ":\n\n1. ")
+    return m.replace("SEKIL", s1), cozum(p, s2)
 
 
 if __name__ == "__main__":

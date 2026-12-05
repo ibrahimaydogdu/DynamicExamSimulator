@@ -301,7 +301,7 @@ def _klasik(doc, p):
     p.getparent().remove(p)
 
 
-def duzenle(yol, tarih=None):
+def duzenle(yol, tarih=None, sinav=None):
     doc = Document(str(yol))
     body = doc.element.body
     cocuklar = list(body.iterchildren())
@@ -367,9 +367,16 @@ def duzenle(yol, tarih=None):
             i = j
             continue
         i += 1
+    if sinav:
+        for p in doc.sections[0].header.paragraphs:
+            for r in p.runs:
+                if "Vize" in r.text:
+                    r.text = r.text.replace("Vize", sinav)
     if tarih:
         for p in doc.sections[0].header.paragraphs:
-            if "Vize sınavı" in p.text and tarih not in p.text:
+            if "sınavı" not in p.text:
+                continue
+            if tarih not in p.text:
                 son = p.runs[-1]
                 yeni = copy.deepcopy(son._r)
                 son._r.addnext(yeni)

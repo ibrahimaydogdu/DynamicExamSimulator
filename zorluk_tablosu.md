@@ -1,4 +1,4 @@
-# Zorluk Sınıflandırması (Ünite 2–5, Vize Kapsamı)
+# Zorluk Sınıflandırması (Sayısal: Ünite 2–5 Vize; Sözel: Ünite 1–8)
 
 Ölçüt: çözümdeki adım sayısı ve kavram sayısı.
 - **Kolay:** tek formül veya 1–2 adım, tek kavram.
@@ -21,11 +21,15 @@
 
 | Ünite | Kolay | Orta | Zor |
 | :---: | :--- | :--- | :--- |
+| 1 (20) | 3, 4, 5, 6, 11, 12, 15, 16, 17, 18, 19, 20 | 1, 2, 7, 8, 9, 10, 13, 14 | - |
 | 2 (30) | 1–8, 10, 11, 12, 14, 15, 18, 24, 28 | 9, 17, 21, 22, 23, 25, 26, 27, 29 | 13, 16, 19, 20, 30 |
 | 3 (30) | 1, 2, 3, 5, 8, 19, 22, 25, 26, 28, 30 | 4, 6, 7, 10, 11, 13, 14, 15, 16, 17, 18, 20, 21, 24, 27, 29 | 9, 12, 23 |
 | 4 (20) | 1, 3, 4, 5, 8, 12, 13, 15 | 2, 6, 7, 9, 11, 14, 17, 18 | 10, 16, 19, 20 |
 | 5 (10) | 2, 3, 5 | 1, 4, 6, 7, 8 | 9, 10 |
-| **Toplam (90)** | **38** | **38** | **14** |
+| 6 (10) | 1, 2, 5 | 3, 4, 6, 7, 9 | 8, 10 |
+| 7 (11) | 1, 3, 4, 6, 10 | 2, 5, 7, 8 | 9, 11 |
+| 8 (17) | 1, 2, 3, 4, 5, 6, 7, 10 | 8, 9, 11, 12, 13, 14, 17 | 18 |
+| **Toplam (147)** | **66** | **62** | **19** |
 
 ## Notlar
 - Sözel sorularda zorluk, ezber (tanım) ile ayırt etme ("hangisi yanlıştır", "hangileri doğrudur") ve türetme/koşul sorgulama arasındaki farka göre belirlendi.

@@ -29,7 +29,7 @@ STIL = ROOT / "stil"
 HAVUZ = {2: u2, 3: u3, 4: u4, 5: u5}
 ZORLUK = {"kolay": 0, "orta": 1, "zor": 2}
 HARF = "abcde"
-SEKIL_EN, SEKIL_BOY = 1.95, 2.3  # şekil kutusu (in); metinle yan yana konur
+SEKIL_EN, SEKIL_BOY = 1.8, 1.8  # şekil kutusu (in); metinle yan yana konur
 
 # Aynı senaryoyu paylaşan sayısal sorulardan sınavda en fazla biri seçilir.
 AILELER = [
@@ -354,7 +354,7 @@ def uret_sinav(args):
                                 "--wrap=none", f"--resource-path={cikis}"], capture_output=True)
             if r.returncode == 0 and dosya == md:
                 from docx_duzen import duzenle
-                duzenle(docx, args.tarih)
+                duzenle(docx, args.tarih, args.sinav_turu or None)
             print(("OK  " if r.returncode == 0 else "HATA"), docx.name, r.stderr.decode("utf-8", "ignore")[:300])
         ozet.append((grup, anahtar))
     ns = len(soz) + len(mc)
@@ -381,6 +381,7 @@ if __name__ == "__main__":
     ap.add_argument("--birimler", default="2,3,4,5")
     ap.add_argument("--ad", default="vize_taslak")
     ap.add_argument("--tarih", default="__.__.2026", help="üstbilgideki sınav tarihi (örn. 13.11.2026)")
+    ap.add_argument("--sinav-turu", default="", help="üstbilgide 'Vize' yerine yazılacak ad (örn. Telafi)")
     ap.add_argument("--klasik", default="", help="parametrik klasik soru seti (örn. telafi); boşsa sabit klasik soru")
     ap.add_argument("--haric", default="", help="başka bir sınav klasörü (örn. vize_final): oradaki sorular seçilmez")
     ap.add_argument("--taslak", action="store_true", help="cevap/çeldirici tanımı olmayan tek-sonuçlu soruları beklenen anahtarıyla kullan (test)")
