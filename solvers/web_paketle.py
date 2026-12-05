@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HEDEF = ROOT / "docs" / "paket.zip"
-PY = ["core.py", "cizimler.py", "sozel.py", "sinav_uret.py", "sim.py", "u2.py", "u3.py", "u4.py", "u5.py", "u6.py", "u8.py", "final_uret.py", "klasik_final.py", "klasik.py"]
+PY = ["core.py", "cizimler.py", "sozel.py", "sinav_uret.py", "sim.py", "u2.py", "u3.py", "u4.py", "u5.py", "u6.py", "u8.py", "cizimler_f.py", "final_uret.py", "klasik_final.py", "klasik.py"]
 
 
 def main():

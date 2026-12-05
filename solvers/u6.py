@@ -8,6 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from core import P, Soru, calistir
+import cizimler_f as cf
 
 U = 6
 S = []
@@ -77,6 +78,7 @@ def cizim_krank(v, yol):
 
 # ---------------------------------------------------------------- KOLAY
 ekle(no=1, zorluk="kolay",
+     sekil={"cizim": cf.cizim_disli},
      params={"wA": P(40, "rad/s", 20, 60, 10), "rA": P(20, "mm", 20, 40, 10), "rB": P(50, "mm", 50, 100, 10)},
      kisit=lambda wA, rA, rB: rB > rA and (wA * rA / rB) == round(wA * rA / rB, 2),
      metin="Bir elektrik motoru A dişlisini $\\omega_A = {wA}$ rad/s sabit açısal hızla döndürmektedir. A dişlisinin yarıçapı {rA} mm, ona temas eden B dişlisinin yarıçapı {rB} mm'dir. B dişlisinin açısal hızı kaç rad/s'dir?",
@@ -89,6 +91,7 @@ ekle(no=1, zorluk="kolay",
 $\\omega_B = \\omega_A r_A / r_B = {wA} \\cdot {rA} / {rB} = {wB:.2f}$ rad/s""")
 
 ekle(no=2, zorluk="kolay",
+     sekil={"cizim": cf.cizim_disk2},
      params={"w0": P(2, "rad/s", 2, 8, 2), "al": P(1, "rad/s²", 1, 4, 1), "t": P(2, "s", 1, 4, 1), "r": P(0.15, "m", 0.1, 0.5, 0.05)},
      metin="Yarıçapı $r = {r}$ m olan bir disk, $\\omega_0 = {w0}$ rad/s ilk açısal hızıyla dönmekte ve $\\alpha = {al}$ rad/s² sabit açısal ivmeyle hızlanmaktadır. $t = {t}$ s sonra diskin kenarındaki bir noktanın hızı kaç m/s olur?",
      hesap=lambda w0, al, t, r: dict(w=w0 + al * t, v=(w0 + al * t) * r),
@@ -100,6 +103,7 @@ ekle(no=2, zorluk="kolay",
 $v = \\omega r = {w:.2f}\\cdot{r} = {v:.3f}$ m/s""")
 
 ekle(no=3, zorluk="kolay",
+     sekil={"cizim": cf.cizim_teker},
      params={"r": P(0.3, "m", 0.2, 0.6, 0.1), "w": P(5, "rad/s", 4, 12, 2)},
      metin="Yarıçapı $r = {r}$ m olan bir tekerlek yatay yolda kaymadan yuvarlanmaktadır ve açısal hızı $\\omega = {w}$ rad/s'dir. Tekerleğin en üst noktasının yere göre hızı kaç m/s'dir?",
      hesap=lambda r, w: dict(vO=w * r, vB=2 * w * r),
@@ -111,6 +115,7 @@ En üst nokta IC'ye $2r$ uzaklıktadır: $v_B = \\omega (2r) = {vB:.3f}$ m/s""")
 
 # ---------------------------------------------------------------- ORTA
 ekle(no=4, zorluk="orta",
+     sekil={"cizim": cf.cizim_disk4},
      params={"w0": P(8, "rad/s", 4, 10, 2), "al": P(6, "rad/s²", 2, 8, 2), "N": P(2, "tur", 1, 4, 1)},
      metin="$\\omega_0 = {w0}$ rad/s ilk açısal hızıyla dönmekte olan bir disk, $\\alpha = {al}$ rad/s² sabit açısal ivmeyle hızlanmaktadır. Disk {N} tam tur attıktan sonraki açısal hızı kaç rad/s olur?",
      hesap=lambda w0, al, N: dict(th=2 * math.pi * N, w=math.sqrt(w0 ** 2 + 2 * al * 2 * math.pi * N)),
@@ -123,6 +128,7 @@ $\\omega^2 = \\omega_0^2 + 2\\alpha\\theta = {w0}^2 + 2\\cdot{al}\\cdot{th:.3f}$
 $\\omega = {w:.2f}$ rad/s""")
 
 ekle(no=5, zorluk="orta",
+     sekil={"cizim": cf.cizim_disk5},
      params={"w0": P(2, "rad/s", 2, 6, 2), "al": P(3, "rad/s²", 2, 6, 2), "t": P(2, "s", 1, 3, 1), "r": P(0.5, "m", 0.4, 1.0, 0.1)},
      metin="Yarıçapı $r = {r}$ m olan bir disk $\\omega_0 = {w0}$ rad/s ilk açısal hızıyla dönmekte ve $\\alpha = {al}$ rad/s² sabit açısal ivmeyle hızlanmaktadır. $t = {t}$ s anında diskin kenarındaki bir noktanın toplam ivmesinin büyüklüğü kaç m/s²'dir?",
      hesap=lambda w0, al, t, r: dict(w=w0 + al * t, at=al * r, an=(w0 + al * t) ** 2 * r,
@@ -150,6 +156,7 @@ $\\omega = v_A / (L\\sin\\theta) = {vA}/({L}\\cdot\\sin{th}^\\circ) = {w:.3f}$ r
 $v_B = \\omega L\\cos\\theta = v_A/\\tan\\theta = {vB:.3f}$ m/s""")
 
 ekle(no=7, zorluk="orta",
+     sekil={"cizim": cf.cizim_radyal},
      params={"w": P(8, "rad/s", 4, 10, 2), "al": P(5, "rad/s²", 2, 6, 1), "vr": P(3, "m/s", 1, 4, 1), "r": P(0.3, "m", 0.2, 0.5, 0.1)},
      metin="Düzlemde sabit O noktası etrafında dönen bir disk üzerindeki radyal kanalda küçük bir bilye merkezden dışarı doğru hareket etmektedir. Diskin açısal hızı $\\omega = {w}$ rad/s, açısal ivmesi $\\alpha = {al}$ rad/s²'dir. Bilye O'dan $r = {r}$ m uzaktayken diske göre radyal hızı $v_{{rel}} = {vr}$ m/s'dir (diske göre radyal ivmesi sıfırdır). Bilyenin mutlak ivmesinin enine ($\\theta$ yönündeki) bileşeni kaç m/s²'dir?",
      hesap=lambda w, al, vr, r: dict(a_th=r * al + 2 * w * vr, ar=-w ** 2 * r),
@@ -195,6 +202,7 @@ $0 = \\alpha L\\sin\\theta - \\omega^2 L\\cos\\theta \\Rightarrow \\alpha = \\om
 $\\alpha = {w:.3f}^2/\\tan{th}^\\circ = {al:.3f}$ rad/s²""")
 
 ekle(no=10, zorluk="zor",
+     sekil={"cizim": cf.cizim_makara},
      params={"R": P(0.3, "m", 0.2, 0.4, 0.1), "r": P(0.15, "m", 0.1, 0.15, 0.05), "v": P(0.6, "m/s", 0.3, 0.9, 0.3)},
      kisit=lambda R, r, v: r < R,
      metin="Yarıçapı $R = {R}$ m olan ve iç göbeğinin yarıçapı $r = {r}$ m olan bir makara yatay zeminde kaymadan yuvarlanabilmektedir. İç göbeğin alt noktasından yatay olarak sarılı ip, sağa doğru $v = {v}$ m/s hızla çekilmektedir. Makara merkezinin hızı kaç m/s'dir?",

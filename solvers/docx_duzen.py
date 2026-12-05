@@ -301,6 +301,24 @@ def _klasik(doc, p):
     p.getparent().remove(p)
 
 
+def _birlikte(p):
+    ppr = p.find(qn("w:pPr"))
+    if ppr is None:
+        ppr = OxmlElement("w:pPr")
+        p.insert(0, ppr)
+    if ppr.find(qn("w:keepNext")) is None:
+        kn = OxmlElement("w:keepNext")
+        ps = ppr.find(qn("w:pStyle"))
+        (ps.addnext(kn) if ps is not None else ppr.insert(0, kn))
+
+
+def _en_in(p):
+    """Paragraftaki ilk resmin genişliği (inç)."""
+    for e in p.iter("{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}extent"):
+        return int(e.get("cx")) / 914400
+    return 0.0
+
+
 def duzenle(yol, tarih=None, sinav=None):
     doc = Document(str(yol))
     body = doc.element.body
@@ -326,7 +344,15 @@ def duzenle(yol, tarih=None, sinav=None):
             i = max(k for k in range(i, j) if re.match(r"\d+\.\s", _metin(cocuklar[k])) or k == i)
             el = cocuklar[i]
             metin = cocuklar[i:j]
-            if j < len(cocuklar) and cocuklar[j].tag == qn("w:p") and _stil(cocuklar[j]) == "SoruSekil":
+            if j < len(cocuklar) and cocuklar[j].tag == qn("w:p") and _stil(cocuklar[j]) == "SoruSekil" and _en_in(cocuklar[j]) > 1.5:
+                # geniş şekil: yan hücreye sığmaz; metnin altında tam genişlikte, ortalı
+                sekil = cocuklar[j]
+                _hiza(sekil, "center")
+                _aralik(sekil)
+                for pp in metin + [sekil]:      # metin, şekil ve şıklar aynı sayfada kalsın
+                    _birlikte(pp)
+                i = j + 1
+            elif j < len(cocuklar) and cocuklar[j].tag == qn("w:p") and _stil(cocuklar[j]) == "SoruSekil":
                 t = _tablo(doc, 1, 2, (METIN_IN, SEKIL_IN), False)
                 el.addprevious(t._tbl)
                 sekil = cocuklar[j]

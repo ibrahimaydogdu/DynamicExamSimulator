@@ -155,7 +155,7 @@ def uret_final(args):
             sonuc, vals, img, metinler, dogru = mc_uret(s, args.seed * 1000 + n + 17 * gi, sd, n, onceki[s.id], grnd, plan_mc[s.id][gi])
             sorular.append(su.div("SoruMetni", f"**{n}.** {sonuc['metin'].strip()}"))
             if img:
-                sorular.append(su.sekil_md(grup, img))
+                sorular.append(su.sekil_md(grup, img, en=2.5, boy=1.05))
             sorular.extend(su.div("Secenek", f"{su.HARF[i]}\\) {m}") for i, m in enumerate(metinler))
             anahtar.append((n, s.id, s.zorluk, f"{su.HARF[dogru]}) {metinler[dogru]}"))
             cozumler.append(f"**{n}. ({s.id}, {s.zorluk}) — Doğru şık: {su.HARF[dogru]}) {metinler[dogru]}**\n\n{sonuc['cozum'].strip()}\n")
@@ -166,7 +166,7 @@ def uret_final(args):
             d = vals[ak]
             sorular.append(su.div("SoruMetni", f"**{n}.** {sonuc['metin'].strip()}"))
             if img:
-                sorular.append(su.sekil_md(grup, img))
+                sorular.append(su.sekil_md(grup, img, en=2.5, boy=1.05))
             aralik = su.aralik_metni(d, args.tam, args.yarim, ond, args.mutlak)
             anahtar.append((n, s.id, s.zorluk, f"{su.fmt(d, ond)} {birim}".strip() + f" ({aralik})"))
             cozumler.append(f"**{n}. ({s.id}, {s.zorluk}) — Cevap: {su.fmt(d, ond)} {birim}**  \n({aralik})\n\n{sonuc['cozum'].strip()}\n")
